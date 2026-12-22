@@ -349,8 +349,6 @@
             [1, 0],
             [1, 1],
         ],
-        crE: [[3, 1]],
-        crW: [[4, 3]],
         back: [[1, 3]],
         hang: [
             [1, 2],
@@ -510,7 +508,13 @@
             }
             st('run');
             cat.face = p.run > cat.x ? 1 : -1;
-        } else st('crouch', 0.11);
+        } else if (cat.st === 'run') leap(); /* aus dem Lauf direkt abspringen, ohne Standbild */
+        else st('crouch', 0.09);
+    }
+    function leap() {
+        const p = plan.shift();
+        if (!p.hop.on) return think();
+        hopTo(p.hop, p.x);
     }
     function arrive() {
         plan = [];
@@ -1590,18 +1594,11 @@
                     }
                 }
                 break;
-            case 'crouch': {
-                const p = plan[0];
-                if (!p || !p.hop) return arrive();
-                const d = p.x - c.x;
-                spr(Math.abs(d) < 14 ? 'idle' : d > 0 ? 'crE' : 'crW');
-                if (over) {
-                    plan.shift();
-                    if (!p.hop.on) return think();
-                    hopTo(p.hop, p.x);
-                }
+            case 'crouch':
+                spr('idle');
+                if (!plan[0] || !plan[0].hop) return arrive();
+                if (over) leap();
                 break;
-            }
             case 'run': {
                 const p = plan[0];
                 if (!p) return arrive();
@@ -1738,8 +1735,8 @@
                 if (performance.now() - scT > 150) endFollow();
                 break;
             case 'stalk':
-                spr(c.face > 0 ? 'crE' : 'crW');
-                c.ox = (Math.floor(t * 14) % 2) * 2;
+                /* sitzt still und fixiert die Beute; ein Laufbild saehe hier nach Haengenbleiben aus */
+                spr('idle');
                 if (over) {
                     const n = c.next;
                     c.next = null;
