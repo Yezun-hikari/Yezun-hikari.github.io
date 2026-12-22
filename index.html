@@ -4,7 +4,7 @@ title: Home
 ---
 
 <!-- Hero -->
-<section class="max-w-4xl w-full text-center space-y-8 relative">
+<section class="home max-w-4xl w-full text-center space-y-8 relative">
     <!-- Decorative References -->
     <div class="absolute -top-10 -left-10 opacity-[0.03] dark:opacity-[0.05] pointer-events-none -z-10 transform -rotate-12">
         <i class="fas fa-anchor text-[12rem] md:text-[20rem]"></i>
@@ -15,37 +15,37 @@ title: Home
 
     <div class="fade-in">
         <span class="text-xs tracking-[0.4em] uppercase opacity-40 mb-2 block">Yezun_hikari</span>
-        <h1 class="text-5xl md:text-9xl font-serif italic mb-6">Yezun</h1>
-        <div class="h-[1px] w-24 bg-accent mx-auto mb-8"></div>
+        <h1 data-letters class="text-5xl md:text-9xl font-serif italic mb-6">Yezun</h1>
+        <svg class="rule" data-line viewBox="0 0 96 32" aria-hidden="true"><path d="M0 12Q48 12 96 12"/></svg>
         <p class="text-base md:text-xl font-light tracking-wide max-w-2xl mx-auto leading-relaxed opacity-80">
             Hi, ich bin Tim. Ab und zu streame ich auf Twitch und schaue Anime. Ich baue gerne Sachen, die ich selbst benutze, zum Beispiel kleine Spiele, Tools oder diese Seite. Meine Projekte findest du unter <a href="/projects" class="back-link">„Projekte“</a>, und wenn du Lust hast, schau gerne mal auf Discord vorbei.
         </p>
     </div>
 
     <!-- Social Links -->
-    <div class="fade-in flex justify-center gap-4 sm:gap-6 md:gap-10 pt-12">
-        <a href="https://tiktok.com/@yezun.hikari" target="_blank" class="social-link flex flex-col items-center gap-2 p-2">
+    <div class="fade-in flex justify-center gap-4 sm:gap-6 md:gap-10 pt-6">
+        <a href="https://tiktok.com/@yezun.hikari" target="_blank" data-soc="TikTok" class="social-link flex flex-col items-center gap-2 p-2">
             <span class="text-[10px] tracking-[0.3em] uppercase opacity-50">TikTok</span>
             <i class="fab fa-tiktok text-lg sm:text-xl"></i>
         </a>
-        <a href="https://twitch.tv/yezun_hikari" target="_blank" class="social-link flex flex-col items-center gap-2 p-2">
+        <a href="https://twitch.tv/yezun_hikari" target="_blank" data-soc="Twitch" class="social-link flex flex-col items-center gap-2 p-2">
             <span class="text-[10px] tracking-[0.3em] uppercase opacity-50">Twitch</span>
             <i class="fab fa-twitch text-lg sm:text-xl"></i>
         </a>
-        <a href="https://myanimelist.net/profile/Yezun_hikari" target="_blank" class="social-link flex flex-col items-center gap-2 p-2">
+        <a href="https://myanimelist.net/profile/Yezun_hikari" target="_blank" data-soc="MAL" class="social-link flex flex-col items-center gap-2 p-2">
             <span class="text-[10px] tracking-[0.3em] uppercase opacity-50">MAL</span>
             <i class="fas fa-list text-lg sm:text-xl"></i>
         </a>
-        <a href="https://discord.gg/xzWPUtNFnb" target="_blank" class="social-link flex flex-col items-center gap-2 p-2">
+        <a href="https://discord.gg/xzWPUtNFnb" target="_blank" data-soc="Discord" class="social-link flex flex-col items-center gap-2 p-2">
             <span class="text-[10px] tracking-[0.3em] uppercase opacity-50">Discord</span>
             <i class="fab fa-discord text-lg sm:text-xl"></i>
         </a>
     </div>
 
-    <!-- Isekai Truck -->
-    <button type="button" id="isekai-truck" aria-label="Truck losfahren lassen" class="text-accent opacity-40 hover:opacity-100 cursor-pointer z-40">
-        <span class="truck-wiggle block">
-            <i class="fas fa-truck fa-flip-horizontal text-3xl md:text-4xl" aria-hidden="true"></i>
-        </span>
-    </button>
+    <!-- Oneko's floor with the house of cards and the Isekai Truck -->
+    <div class="stage" id="stage">
+        <button type="button" id="house" aria-label="Kartenhaus umwerfen lassen"><span id="h3"></span></button>
+        <button type="button" id="truck" aria-label="Truck losfahren lassen"><span><i class="fas fa-truck" aria-hidden="true"></i></span></button>
+        <div class="hint"><span class="m">Klick ins Leere: Leckerli. Oneko lässt sich streicheln und hochheben.</span><span class="t">Tippen: Leckerli. Halten: Feder. Oneko: streicheln, heben.</span></div>
+    </div>
 </section>
