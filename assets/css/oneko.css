@@ -39,34 +39,6 @@ main a {
     z-index: 3;
 }
 
-#call {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 44px;
-    min-height: 44px;
-    margin-block: -4px;
-    padding: 0 10px;
-    font-size: 12px;
-    overflow: hidden;
-}
-#call i {
-    flex: none;
-    color: var(--accent);
-}
-#status {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    opacity: 0.75;
-}
-@media (min-width: 768px) {
-    #call {
-        font-size: 13px;
-        margin-block: -2px;
-    }
-}
-
 .l {
     display: inline-block;
     will-change: transform;
@@ -164,6 +136,7 @@ main > section {
     place-items: end center;
 }
 #truck i {
+    transform: scaleX(-1); /* faehrt nach links */
     display: block;
     font-size: 56px;
     line-height: 1;
@@ -370,13 +343,4 @@ main > section {
     #truck.go > span {
         animation: none;
     }
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
 }

@@ -41,7 +41,6 @@
     const catEl = $('#cat'),
         hit = $('#hit'),
         fx = $('#fx'),
-        statusEl = $('#status'),
         aim = $('#aim'),
         rod = $('#rod'),
         rodS = rod.querySelector('.s'),
@@ -105,8 +104,7 @@
         h: '#8e9aaf',
         f: '#8e9aaf',
     };
-    const TREATS = ['nigiri', 'pelmeni', 'ramen'],
-        TNAME = { nigiri: 'Nigiri', pelmeni: 'Pelmeni', ramen: 'Ramen' };
+    const TREATS = ['nigiri', 'pelmeni', 'ramen'];
     function art(n, s = 2) {
         const a = ART[n],
             c = document.createElement('canvas');
@@ -184,23 +182,14 @@
     const mctx = document.createElement('canvas').getContext('2d');
     function buildLedges() {
         L = [];
-        $$('.l').forEach((el) => L.push(mk({ el, type: 'letter', name: 'auf dem „' + el.dataset.c + '“', stiff: 1, load: 2 })));
-        $$('[data-line]').forEach((el) =>
-            L.push(mk({ el, path: el.firstElementChild, type: 'line', name: 'auf der Linie', stiff: 1, load: 7 })),
-        );
-        $$('[data-soc]').forEach((el) =>
-            L.push(mk({ el, move: el.firstElementChild, type: 'link', name: 'auf ' + el.dataset.soc, stiff: 1, load: 2 })),
-        );
-        $$('[data-th]').forEach((el) => L.push(mk({ el, type: 'thumb', name: 'auf „' + el.dataset.th + '“' })));
+        $$('.l').forEach((el) => L.push(mk({ el, type: 'letter', stiff: 1, load: 2 })));
+        $$('[data-line]').forEach((el) => L.push(mk({ el, path: el.firstElementChild, type: 'line', stiff: 1, load: 7 })));
+        $$('[data-soc]').forEach((el) => L.push(mk({ el, move: el.firstElementChild, type: 'link', stiff: 1, load: 2 })));
+        $$('[data-th]').forEach((el) => L.push(mk({ el, type: 'thumb' })));
         const nowhere = { on: false, x1: -9999, x2: -9999, y: -9999 };
-        houseL = mk(PLAY ? { el: houseEl, type: 'house', name: 'auf dem Kartenhaus' } : { type: 'house', ...nowhere });
-        truckL = mk(PLAY ? { el: truck, type: 'truck', name: 'auf dem Truck' } : { type: 'truck', ...nowhere });
-        L.push(
-            (floorL = mk({ el: $('#stage'), type: 'floor', name: 'am Boden' })),
-            houseL,
-            truckL,
-            (edgeL = mk({ type: 'edge', name: 'am Bildschirmrand', on: false })),
-        );
+        houseL = mk(PLAY ? { el: houseEl, type: 'house' } : { type: 'house', ...nowhere });
+        truckL = mk(PLAY ? { el: truck, type: 'truck' } : { type: 'truck', ...nowhere });
+        L.push((floorL = mk({ el: $('#stage'), type: 'floor' })), houseL, truckL, (edgeL = mk({ type: 'edge', on: false })));
     }
     function measure() {
         const top = scrollY,
@@ -418,40 +407,23 @@
         pending = null,
         excite = 0;
     const dark = () => root.classList.contains('dark');
-    function mood() {
-        if (cat.sulk > 0) return 'beleidigt';
-        if (cat.full > 1) return 'satt';
-        if (cat.energy < 0.3) return 'müde';
-        if (mem.trust > 0.75) return 'verschmust';
-        if (excite > 0.6) return 'verspielt';
-        return mem.trust < 0.35 ? 'scheu' : 'neugierig';
-    }
-    let lastS = '';
-    function say(s) {
-        if (s !== lastS) {
-            lastS = s;
-            statusEl.textContent = s;
-        }
-    }
-    function st(n, until = 1e9, txt) {
+    function st(n, until = 1e9) {
         if (cat.st === 'pet' && n !== 'pet') save('oneko-mem', mem);
         cat.st = n;
         cat.t = 0;
         cat.until = until;
         cat.ox = 0;
         cat.fx = 0;
-        if (txt) say(txt);
         kick();
     }
-    const at = () => (cat.ledge ? cat.ledge.name : '');
     function sit(d) {
-        st('sit', d || rnd(1.1, 2.8), mood() + ', sitzt ' + at());
+        st('sit', d || rnd(1.1, 2.8));
     }
     function nap(d) {
-        st('sleep', d, 'schläft ' + at());
+        st('sleep', d);
     }
     function wash() {
-        st('wash', rnd(1.4, 2.4), mood() + ', putzt sich');
+        st('wash', rnd(1.4, 2.4));
     }
 
     /* Auftrag: sofort, oder nach der Landung */
@@ -505,7 +477,7 @@
         after = fn || null;
         if (RM) {
             if (cat.ledge === l && Math.abs(cat.x - x) < 20) return arrive();
-            st('fade', 0.24, 'kommt ' + at());
+            st('fade', 0.24);
             catEl.classList.add('fade');
             catEl.style.opacity = 0;
             cat.to = [l, x];
@@ -526,7 +498,6 @@
         plan.push({ run: x });
         cat.fast = o.fast !== false;
         cat.trip = o.fast === false;
-        if (o.txt) say(o.txt);
         step();
     }
     function step() {
@@ -582,7 +553,7 @@
         plan = [];
         after = null;
         pending = () => {
-            st('startle', 0.8, 'war es nicht. Ehrlich.');
+            st('startle', 0.8);
             cat.next = () =>
                 go(
                     pick(
@@ -616,7 +587,7 @@
             pending = null;
             return q();
         }
-        if (cat.sulk > 0) return st('sulk', Math.min(cat.sulk, 3), 'beleidigt, schaut weg');
+        if (cat.sulk > 0) return st('sulk', Math.min(cat.sulk, 3));
         const tr = treats.filter((t) => t.ledge && t.ledge.on && visible(t.ledge));
         if (tr.length && cat.full <= 1) {
             const t = tr.reduce((a, b) => (Math.hypot(a.x - cat.x, a.y - cat.y) < Math.hypot(b.x - cat.x, b.y - cat.y) ? a : b));
@@ -632,25 +603,23 @@
         const tiredness = cat.energy < 0.3 || cat.full > 1 ? 12 : dark() ? 2.4 : 0.7;
         add(tiredness, () => {
             const b = Math.random() < 0.5 && soft.length ? pick(soft) : cat.ledge;
-            go(b, b === cat.ledge ? cat.x : null, () => st('yawn', 1.1, 'gähnt'), { fast: false });
+            go(b, b === cat.ledge ? cat.x : null, () => st('yawn', 1.1), { fast: false });
         });
         add(2, wash);
         if (other.length)
             add(3.2, () => {
                 const l = pick(soft.length ? soft : other);
-                go(l, rnd(l.x1, l.x2), () => sit(), { fast: false, txt: mood() + ', streift umher' });
+                go(l, rnd(l.x1, l.x2), () => sit(), { fast: false });
             });
-        if (cat.ledge.type === 'letter') add(2, () => st('knead', 1.3, 'kratzt am „' + cat.ledge.el.dataset.c + '“'));
+        if (cat.ledge.type === 'letter') add(2, () => st('knead', 1.3));
         if (cat.ledge.x2 - cat.ledge.x1 > 200) {
-            add(2.4, () =>
-                go(cat.ledge, rnd(cat.ledge.x1, cat.ledge.x2), () => sit(), { fast: false, txt: mood() + ', spaziert ' + at() }),
-            );
-            if (cat.ledge.type === 'thumb') add(1.4, () => st('knead', 1.3, 'kratzt an „' + cat.ledge.el.dataset.th + '“'));
+            add(2.4, () => go(cat.ledge, rnd(cat.ledge.x1, cat.ledge.x2), () => sit(), { fast: false }));
+            if (cat.ledge.type === 'thumb') add(1.4, () => st('knead', 1.3));
         }
         const ln = v.find((l) => l.type === 'line');
         if (ln && ln !== cat.ledge)
             add(1.4, () =>
-                go(ln, ln.x1 + 20, () => go(ln, ln.x2 - 20, () => sit(), { fast: false, txt: 'balanciert auf der Linie' }), {
+                go(ln, ln.x1 + 20, () => go(ln, ln.x2 - 20, () => sit(), { fast: false }), {
                     fast: false,
                 }),
             );
@@ -662,14 +631,13 @@
                     r ? 1e5 : -1e5,
                     () => {
                         cat.face = r ? 1 : -1;
-                        st('edge', 1.6, 'kratzt am Bildschirmrand');
+                        st('edge', 1.6);
                     },
                     { fast: false },
                 );
             });
             if (house.up && house.age > 9) add(1 + house.age * 0.06, attackHouse);
-            if (truckL.on && visible(truckL))
-                add(1, () => go(truckL, null, () => sit(4), { txt: 'inspiziert den Truck', fast: false }));
+            if (truckL.on && visible(truckL)) add(1, () => go(truckL, null, () => sit(4), { fast: false }));
         }
         let s = Math.random() * o.reduce((a, b) => a + b[0], 0);
         for (const [w, f] of o) if ((s -= w) <= 0) return f();
@@ -694,7 +662,6 @@
         hopTo(b.l, onL(b.l, cat.x));
         after = null;
         plan = [];
-        say('kommt hinterher');
     }
 
     /* ---------- Leckerli ---------- */
@@ -726,9 +693,7 @@
             t.y = l.y;
             drawT(t);
         }
-        if (cat.full > 1) say('satt, schaut nur zu');
-        else {
-            say('riecht ' + TNAME[kind]);
+        if (cat.full <= 1) {
             order(() => {
                 plan = [];
                 after = null;
@@ -811,48 +776,49 @@
             return;
         }
         cat.wait = 0;
-        if (t.ledge === houseL) return go(houseL, mid(houseL), () => tumble(), { txt: 'will da hoch' });
+        if (t.ledge === houseL) return go(houseL, mid(houseL), () => tumble());
         const l = t.ledge,
             sd = cat.x < t.x ? -1 : 1;
         let x = onL(l, t.x + (l.x2 - l.x1 > 110 ? sd * 24 : 0));
-        go(
-            l,
-            x,
-            () => {
-                if (!treats.includes(t) || t.ledge !== l) return think();
-                cat.eat = t;
-                st('eat', 1.5, 'isst ' + TNAME[t.kind]);
-            },
-            { txt: 'holt sich ' + TNAME[t.kind] },
-        );
+        go(l, x, () => {
+            if (!treats.includes(t) || t.ledge !== l) return think();
+            cat.eat = t;
+            st('eat', 1.5);
+        });
     }
 
     /* ---------- Spielzeug: Mauszeiger oder Federangel ---------- */
     const toy = { on: false, wand: false, x: 0, y: 0, sx: 0, sy: 0, over: false, a: 0, va: 0 };
     let feather = null;
+    /* Ziel der Jagd: die Rutenspitze, nicht die pendelnde Feder. Sonst rennt sie jedem Schwung nach. */
+    const aimX = () => (toy.wand ? toy.aim : toy.x);
     function hunt() {
         if (!toy.on) return think();
-        const b = best(toy.x, toy.y + 50);
+        const tx = aimX(),
+            ty = toy.y + 50,
+            b = best(tx, ty);
         if (!b) return sit();
-        const l = b.l,
-            x = onL(l, toy.x);
+        /* Kante nur wechseln, wenn die andere deutlich naeher ist */
+        const here = cat.ledge && cat.ledge !== houseL && visible(cat.ledge) && nearest([cat.ledge], tx, ty);
+        const l = here && here.d < b.d + 45 ? cat.ledge : b.l,
+            x = onL(l, tx);
         const d = Math.hypot(toy.x - x, toy.y - (l.y - 34));
-        if (cat.ledge === l && Math.abs(cat.x - x) < 34) {
+        if (cat.ledge === l && Math.abs(cat.x - x) < 48) {
             if (d < 30 && !toy.wand) {
                 excite = 0;
                 return sit();
             }
             if (d < 215 && !toy.over) {
-                st('stalk', rnd(0.35, 0.6), 'lauert');
+                st('stalk', rnd(0.35, 0.6));
                 cat.face = toy.x > cat.x ? 1 : -1;
                 cat.next = pounce;
                 return;
             }
-            st('sit', 0.5, toy.wand ? 'beobachtet die Feder' : 'beobachtet dich');
+            st('sit', 0.5);
             if (!toy.wand) excite = Math.max(0, excite - 0.25);
             return;
         }
-        go(l, x, hunt, { txt: toy.wand ? 'jagt die Feder' : 'jagt den Mauszeiger' });
+        go(l, x, hunt);
     }
     function pounce() {
         if (!toy.on) return think();
@@ -865,7 +831,7 @@
         cat.vy = clamp(dy / t - (G * t) / 2, -1050, 120);
         cat.pounce = true;
         cat.energy = Math.max(0, cat.energy - 0.07);
-        st('fall', 1e9, 'springt!');
+        st('fall', 1e9);
         pending = null;
         after = null;
         plan = [];
@@ -1015,9 +981,9 @@
             houseL.x2 + 30 + 34,
             () => {
                 cat.face = -1;
-                st('paw', 0.9, 'hat das Kartenhaus entdeckt');
+                st('paw', 0.9);
             },
-            { fast: false, txt: 'schleicht zum Kartenhaus' },
+            { fast: false },
         );
     }
     houseEl.onclick = () => {
@@ -1027,7 +993,7 @@
             st('alert', 0.2);
             cat.next = () => {
                 if (!house.up) return think();
-                go(houseL, null, tumble, { txt: 'will da hoch' });
+                go(houseL, null, tumble);
             };
         });
     };
@@ -1049,12 +1015,12 @@
         if (cat.ledge === truckL && grounded()) {
             plan = [];
             after = pending = null;
-            st('ride', 1e9, 'fährt mit');
+            st('ride', 1e9);
             cat.ledge = null;
         } else if (grounded() && cat.ledge === floorL && !['sleep', 'eat', 'sulk', 'pet'].includes(cat.st)) {
             plan = [];
             after = null;
-            st('startle', 0.4, 'erschrickt vor dem Truck');
+            st('startle', 0.4);
             cat.next = () => {
                 const v = vis().filter((l) => l.type === 'letter' || l.type === 'link');
                 const b = nearest(v, cat.x, floorL.y);
@@ -1064,7 +1030,7 @@
             plan = [];
             after = null;
             knock(cat.ledge, 60);
-            st('startle', 2.2, 'schaut dem Truck nach');
+            st('startle', 2.2);
             cat.next = null;
         }
         kick();
@@ -1123,7 +1089,7 @@
         after = pending = null;
         cat.ledge = null;
         cat.hidden = true;
-        st('away', 2.4, 'ist in einer anderen Welt');
+        st('away', 2.4);
     }
     function reborn() {
         const b =
@@ -1143,7 +1109,7 @@
         cat.pounce = false;
         cat.sulk = 0;
         cat.energy = 1;
-        st('fall', 1e9, 'ist wiedergeboren. Als Katze.');
+        st('fall', 1e9);
         pending = () => {
             st('alert', 1.6);
             cat.next = wash;
@@ -1163,7 +1129,7 @@
         cat.ledge = null;
         toy.on = false;
         cat.hidden = false;
-        st('held', 1e9, 'hängt in deiner Hand');
+        st('held', 1e9);
         buzz(14);
         root.style.cursor = 'grabbing';
     }
@@ -1187,7 +1153,7 @@
             land(l, 0);
             return sit(4);
         }
-        st('fall', 1e9, rough ? 'fliegt. Unfreiwillig.' : 'landet');
+        st('fall', 1e9);
     }
     function pet(dx) {
         if (!grounded() || cat.st === 'eat') return;
@@ -1195,7 +1161,7 @@
             if (cat.st === 'sleep' && Math.abs(dx) < 2) return;
             plan = [];
             after = pending = null;
-            st('pet', 1e9, 'schnurrt');
+            st('pet', 1e9);
             cat.petT = 0;
             cat.hn = 0.25;
             heart();
@@ -1334,7 +1300,7 @@
                         return;
                     }
                     if (cat.st === 'sleep') {
-                        st('alert', 0.35, 'wacht auf');
+                        st('alert', 0.35);
                         cat.next = hunt;
                     } else {
                         plan = [];
@@ -1405,7 +1371,7 @@
         order(() => {
             plan = [];
             after = null;
-            st('alert', 0.3, 'sieht die Feder');
+            st('alert', 0.3);
             cat.next = hunt;
         });
     }
@@ -1419,16 +1385,19 @@
     function stepWand(dt) {
         if (!toy.wand) return false;
         dt = Math.min(dt, 0.034);
-        const side = toy.sx > W() / 2 ? -1 : 1,
+        /* Rute klappt erst deutlich hinter der Mitte um, sonst flattert sie dort */
+        if (dt <= 0.002 || Math.abs(toy.sx - W() / 2) > 40) toy.side = toy.sx > W() / 2 ? -1 : 1;
+        const side = toy.side,
             tx = toy.sx + side * 30,
             ty = toy.sy + sy - 100;
         if (dt <= 0.002) {
-            toy.tx = tx;
+            toy.tx = toy.aim = tx;
             toy.vt = 0;
         }
         const v0 = toy.vt;
         toy.vt += ((tx - toy.tx) / Math.max(dt, 0.004) - v0) * 0.35;
         toy.tx = tx;
+        toy.aim += (tx - toy.aim) * Math.min(1, dt * 9);
         const ax = clamp((toy.vt - v0) / Math.max(dt, 0.008), -5000, 5000);
         toy.va += ((-1500 * Math.sin(toy.a) + ax * Math.cos(toy.a)) / 58) * dt;
         toy.va *= Math.pow(0.16, dt);
@@ -1469,7 +1438,7 @@
                 cat.ledge = null;
                 edgeL.on = false;
                 cat.pounce = false;
-                st('follow', 1e9, 'klettert dir nach');
+                st('follow', 1e9);
                 cat.fixed = true;
                 cat.fy = s;
                 catEl.classList.add('fix');
@@ -1533,7 +1502,7 @@
                 if (over) {
                     if (dark() && Math.random() < 0.5 && c.energy < 0.95) nap(8);
                     else {
-                        st('yawnup', 0.9, 'streckt sich');
+                        st('yawnup', 0.9);
                     }
                 }
                 break;
@@ -1564,8 +1533,8 @@
                 if (over) {
                     houseEl.style.transform = '';
                     collapse(1e4);
-                    st('startle', 0.55, 'war es nicht. Ehrlich.');
-                    c.next = () => go(floorL, c.x + 130, () => st('sulk', 1.6, 'schaut unschuldig weg'));
+                    st('startle', 0.55);
+                    c.next = () => go(floorL, c.x + 130, () => st('sulk', 1.6));
                 }
                 break;
             case 'sulk':
@@ -1594,8 +1563,8 @@
                         c.energy = Math.min(1, c.energy + 0.12);
                         heart();
                         if (c.full > 1) {
-                            st('yawn', 1.2, 'satt, braucht eine Pause');
-                        } else st('sit', 0.5, 'war lecker');
+                            st('yawn', 1.2);
+                        } else st('sit', 0.5);
                     }
                 }
                 break;
@@ -1614,7 +1583,7 @@
                         save('oneko-mem', mem);
                         c.petT = 0;
                         P && (P.mode = P.mode === 'pet' ? 'move' : P.mode);
-                        st('knead', 0.8, 'hat genug gekuschelt');
+                        st('knead', 0.8);
                     } else if (t > (c.pat ? 0.7 : 1.1)) {
                         c.pat = false;
                         c.petT > 2.2 ? nap(8) : sit(1.6);
@@ -1636,9 +1605,14 @@
             case 'run': {
                 const p = plan[0];
                 if (!p) return arrive();
+                /* Jagd auf derselben Kante: Ziel laufend nachfuehren statt immer neu loszulaufen */
+                if (after === hunt && toy.on && plan.length === 1 && c.ledge) p.run = onL(c.ledge, aimX());
                 const v = c.fast ? 300 : 150,
                     d = p.run - c.x;
-                spr(c.face > 0 ? 'E' : 'W', t * (c.fast ? 11 : 7));
+                if (Math.abs(d) > 12) c.face = d > 0 ? 1 : -1;
+                /* eigene Uhr, damit die Schritte bei Richtungswechseln weiterlaufen */
+                c.gait = (c.gait || 0) + ph * (c.fast ? 11 : 7);
+                spr(c.face > 0 ? 'E' : 'W', c.gait);
                 if (Math.abs(d) <= v * ph) {
                     c.x = p.run;
                     plan.shift();
@@ -1694,7 +1668,7 @@
                     excite = 0;
                     buzz(14);
                     ink(toy.x, toy.y, 6);
-                    say('erwischt!');
+
                     if (toy.wand) toy.va += c.face * 9;
                     pending = () => {
                         st('alert', 0.5);
@@ -1724,7 +1698,7 @@
                             const q = pending;
                             pending = null;
                             q();
-                        } else if (c.sulk > 0) st('sulk', 3, 'beleidigt, schaut weg');
+                        } else if (c.sulk > 0) st('sulk', 3);
                         else sit(toy.wand ? 0.25 : 1);
                     }
                 }
@@ -1881,7 +1855,7 @@
         }
     });
 
-    /* ---------- Theme, Rufen, Aus-Schalter, Tastatur ---------- */
+    /* ---------- Theme, Aus-Schalter, Tastatur ---------- */
     const menu = $('#menu-toggle');
     /* laeuft nach dem Umschalten im Layout */
     $('#theme-toggle').addEventListener('click', () => {
@@ -1889,7 +1863,7 @@
         order(() => {
             plan = [];
             after = null;
-            st('startle', 0.6, d ? 'Licht aus?' : 'wird geblendet');
+            st('startle', 0.6);
             cat.next = d
                 ? () => {
                       const v = vis().filter((l) => l.type === 'letter' || l.type === 'link' || l.type === 'thumb'),
@@ -1899,11 +1873,11 @@
                                 b.l,
                                 cat.x,
                                 () => {
-                                    st('yawn', 1, 'gähnt');
+                                    st('yawn', 1);
                                 },
                                 { fast: false },
                             )
-                          : st('yawn', 1, 'gähnt');
+                          : st('yawn', 1);
                   }
                 : () => {
                       cat.energy = Math.max(cat.energy, 0.7);
@@ -1931,7 +1905,7 @@
         cat.next = null;
         [...treats].forEach(eatUp);
         cat.hidden = true;
-        st('gone', 1e9, 'Oneko holen');
+        st('gone', 1e9);
         label();
         draw();
     }
@@ -1950,17 +1924,6 @@
         save('oneko-off', off);
         off ? leave() : comeBack();
     };
-    $('#call').onclick = () => {
-        if (cat.st === 'gone') {
-            save('oneko-off', false);
-            return comeBack();
-        }
-        if (cat.full > 1) cat.full = 0.9;
-        cat.sulk = 0;
-        const v = vis().filter((l) => l !== houseL && l !== cat.ledge && l !== truckL),
-            l = pick(v) || cat.ledge;
-        if (l) drop(onL(l, rnd(l.x1, l.x2)), Math.max(sy + HEAD() + 10, l.y - 120));
-    };
     /* Tastatur: der Fokus ist der Mauszeiger. Oneko setzt sich auf den fokussierten Link. */
     document.addEventListener('focusin', (e) => {
         let k = false;
@@ -1971,14 +1934,14 @@
         if (l)
             setTimeout(() => {
                 vis();
-                if (visible(l)) order(() => go(l, null, () => sit(5), { txt: 'kommt zum Fokus' }));
+                if (visible(l)) order(() => go(l, null, () => sit(5)));
             }, 60);
     });
     /* Wer mit der Maus auf ihren Link zeigt, weckt sie */
     $$('[data-soc],[data-th]').forEach((a) =>
         a.addEventListener('pointerenter', (e) => {
             if (e.pointerType === 'mouse' && cat.ledge && cat.ledge.el === a && ['sleep', 'sit', 'wash'].includes(cat.st)) {
-                st('alert', 0.9, 'macht dir den Link warm');
+                st('alert', 0.9);
                 cat.next = () => sit(3);
             }
         }),
@@ -2010,7 +1973,6 @@
                 cat.st = 'sit';
                 enter();
             } else if (!inView()) st('sleep', 1);
-            else say('schläft ' + n.name);
         }
         draw();
         kick();
