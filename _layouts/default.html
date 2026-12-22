@@ -28,27 +28,53 @@
     <link rel="stylesheet" href="/assets/css/tailwind.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { transition: background-color 0.5s ease; }
+        /* Keeps focused elements clear of the fixed header */
+        html { scroll-padding-top: 6rem; }
 
-        .fade-in {
+        @keyframes enter {
+            from { opacity: 0; transform: translateY(6px); }
+        }
+
+        .fade-in { animation: enter 0.25s ease-out backwards; }
+
+        #menu-toggle { transition: opacity 0.1s ease-out; }
+        #menu-toggle i { width: 0.875em; text-align: center; }
+
+        #theme-toggle { transition: background-color 0.15s ease-out, transform 0.1s ease-out; }
+        #theme-toggle:active { transform: scale(0.94); }
+
+        #menu-toggle:active,
+        .nav-link:active,
+        .back-link:active { opacity: 0.6; }
+
+        #nav-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            padding-bottom: 1.5rem;
+            transition: opacity 0.16s ease-out, transform 0.16s ease-out, visibility 0.16s;
+        }
+
+        #menu-toggle[aria-expanded="false"] + #nav-dropdown {
             opacity: 0;
-            transform: translateY(15px);
-            transition: all 0.8s ease-out;
+            visibility: hidden;
+            transform: translateY(-6px);
         }
 
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
+        .nav-link[aria-current="page"] {
+            text-decoration: underline;
+            text-underline-offset: 6px;
         }
 
-        .social-link {
-            transition: all 0.3s ease;
+        .social-link { transition: transform 0.15s ease-out, opacity 0.1s ease-out; }
+        .social-link span { transition: opacity 0.15s ease-out; }
+
+        @media (hover: hover) {
+            .social-link:hover { transform: translateY(-2px); }
+            .social-link:hover span { opacity: 1; }
         }
 
-        .social-link:hover {
-            transform: translateY(-3px);
-            opacity: 0.6;
-        }
+        .social-link:active { transform: none; opacity: 0.6; }
 
         @keyframes wiggle {
             0%, 100% { transform: rotate(0deg); }
@@ -61,11 +87,25 @@
         }
 
         #isekai-truck {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
             transition: opacity 0.3s ease;
         }
 
+        /* On small screens a fixed truck would cover the social links */
+        @media (max-width: 639px) {
+            #isekai-truck {
+                position: static;
+                display: block;
+                margin: 3rem auto 0;
+            }
+        }
+
+        #isekai-truck:focus-visible { opacity: 1; }
+
         .truck-drive-away {
-            transition: all 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) !important;
+            transition: transform 6s cubic-bezier(0.45, 0.05, 0.55, 0.95), opacity 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) !important;
             transform: translateX(-200vw) !important;
             opacity: 0 !important;
         }
@@ -85,33 +125,35 @@
             100% { transform: scale(3) translate(20px, -20px); opacity: 0; }
         }
 
-        .back-link {
-            transition: all 0.3s ease;
-            position: relative;
-        }
+        .back-link { position: relative; }
 
         .back-link::after {
             content: '';
             position: absolute;
-            width: 0;
+            width: 100%;
             height: 1px;
             bottom: -2px;
             left: 0;
             background-color: #8e9aaf;
-            transition: width 0.3s ease;
+            transition: background-color 0.15s ease-out;
         }
 
         .back-link:hover::after {
-            width: 100%;
+            background-color: currentColor;
         }
 
         .project-thumb img {
-            transition: transform 0.5s ease;
+            transition: transform 0.2s ease-out;
         }
 
         .project-thumb:hover img,
         .project-thumb:focus-visible img {
             transform: scale(1.04);
+        }
+
+        .project-thumb:active img {
+            transform: scale(1.01);
+            transition-duration: 0.1s;
         }
 
         .project-thumb:focus-visible {
@@ -134,7 +176,7 @@
             background: rgba(18, 18, 18, 0.6);
             opacity: 0;
             transform: translateY(-4px);
-            transition: all 0.3s ease;
+            transition: opacity 0.15s ease-out, transform 0.15s ease-out;
         }
 
         .project-thumb:hover .project-thumb-hint,
@@ -150,7 +192,8 @@
         @media (prefers-reduced-motion: reduce) {
             .project-thumb img, .project-thumb-hint { transition: none; }
             .truck-wiggle { animation: none; }
-            .fade-in { transition: none; transform: none; }
+            .fade-in { animation: none; }
+            #nav-dropdown, .social-link, #theme-toggle { transition: none; }
         }
 
         /* Custom Scrollbar */
@@ -162,28 +205,28 @@
 <body class="bg-lightBg text-zinc-800 dark:bg-darkBg dark:text-zinc-200 min-h-screen flex flex-col">
 
     <!-- Header / Navigation -->
-    <header class="fixed w-full top-0 z-50 px-6 md:px-8 py-4 md:py-6 flex justify-between items-start text-zinc-900 dark:text-white">
-        <div class="flex flex-col items-start gap-4">
-            <button id="menu-toggle" class="flex items-center gap-3 transition-all group" aria-label="Menü" aria-controls="nav-dropdown" aria-expanded="false">
+    <header class="fixed w-full top-0 z-50 px-6 md:px-8 py-4 md:py-6 flex justify-between items-start text-zinc-900 dark:text-white bg-lightBg dark:bg-darkBg">
+        <div>
+            <button id="menu-toggle" class="flex items-center gap-3" aria-label="Menü" aria-controls="nav-dropdown" aria-expanded="false">
                 <i class="fas fa-bars text-lg"></i>
                 <span class="text-base md:text-lg font-medium tracking-widest">YEZUN</span>
             </button>
 
             <!-- Navigation Dropdown -->
-            <nav id="nav-dropdown" class="flex flex-col items-start gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px]">
-                <a href="/" class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent transition-all">Home</a>
-                <a href="/projects" class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent transition-all">Projekte</a>
-                <a href="https://github.com/yezun-hikari" target="_blank" rel="noopener noreferrer" class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent transition-all">GitHub</a>
+            <nav id="nav-dropdown" class="flex flex-col items-start gap-3 px-6 md:px-8 pt-2 bg-lightBg dark:bg-darkBg">
+                <a href="/"{% if page.url == '/' %} aria-current="page"{% endif %} class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">Home</a>
+                <a href="/projects"{% if page.url contains '/projects' %} aria-current="page"{% endif %} class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">Projekte</a>
+                <a href="https://github.com/yezun-hikari" target="_blank" rel="noopener noreferrer" class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">GitHub</a>
             </nav>
         </div>
 
-        <button id="theme-toggle" aria-label="Theme wechseln" class="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full border border-zinc-900/20 dark:border-white/20 hover:bg-zinc-900/10 dark:hover:bg-white/10 transition-all mt-[-4px]">
+        <button id="theme-toggle" aria-label="Theme wechseln" class="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full border border-zinc-900/20 dark:border-white/20 hover:bg-zinc-900/10 dark:hover:bg-white/10 mt-[-4px]">
             <i id="theme-toggle-icon" class="fas fa-moon"></i>
         </button>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow flex flex-col items-center justify-start px-6 pt-[20vh] pb-24 overflow-x-clip">
+    <main class="flex-grow flex flex-col items-center justify-start px-6 pb-24 overflow-x-clip" style="padding-top: max(20vh, 7rem);">
         {{ content }}
     </main>
 
@@ -193,31 +236,36 @@
         const navDropdown = document.getElementById('nav-dropdown');
         const navLinks = document.querySelectorAll('.nav-link');
 
-        function toggleMenu() {
-            const isOpen = !navDropdown.classList.contains('opacity-0');
-            if (isOpen) {
-                navDropdown.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
-            } else {
-                navDropdown.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
-            }
-            menuToggle.setAttribute('aria-expanded', String(!isOpen));
+        const isMenuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
+
+        // CSS shows and hides the dropdown based on aria-expanded
+        function setMenu(open) {
+            menuToggle.setAttribute('aria-expanded', String(open));
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars', !open);
+            icon.classList.toggle('fa-xmark', open);
         }
 
         menuToggle.addEventListener('click', (e) => {
             e.stopPropagation();
-            toggleMenu();
+            setMenu(!isMenuOpen());
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isMenuOpen()) {
+                setMenu(false);
+                menuToggle.focus();
+            }
         });
 
         // Close when clicking outside
         document.addEventListener('click', (e) => {
             if (!navDropdown.contains(e.target) && !menuToggle.contains(e.target)) {
-                navDropdown.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+                setMenu(false);
             }
         });
 
-        navLinks.forEach(link => link.addEventListener('click', () => {
-            navDropdown.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
-        }));
+        navLinks.forEach(link => link.addEventListener('click', () => setMenu(false)));
 
         // Theme Toggle and Auto-detection
         const themeToggleBtn = document.getElementById('theme-toggle');
@@ -281,6 +329,7 @@
 
             truck.addEventListener('click', () => {
                 if (truck.classList.contains('truck-drive-away')) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
                 truck.classList.add('truck-drive-away');
 
@@ -304,20 +353,10 @@
 
                 setTimeout(() => {
                     clearInterval(trailInterval);
-                    truck.style.display = 'none';
+                    truck.classList.remove('truck-drive-away');
                 }, 6000);
             });
         }
-
-        // Simple Fade-In on Load
-        window.addEventListener('DOMContentLoaded', () => {
-            const elements = document.querySelectorAll('.fade-in');
-            elements.forEach((el, index) => {
-                setTimeout(() => {
-                    el.classList.add('visible');
-                }, 200 * index);
-            });
-        });
     </script>
 </body>
 </html>
