@@ -111,4 +111,11 @@
     }
 
     document.querySelectorAll('.project-thumb').forEach((link) => new Card(link));
+
+    // Bilder, die noch laden, blenden ein statt aufzuploppen
+    document.querySelectorAll('.card-face img').forEach((img) => {
+        if (img.complete) return;
+        img.classList.add('img-loading');
+        ['load', 'error'].forEach((type) => img.addEventListener(type, () => img.classList.remove('img-loading'), { once: true }));
+    });
 })();

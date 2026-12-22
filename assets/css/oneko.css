@@ -272,6 +272,13 @@ main > section {
 #cat.fade {
     transition: opacity 0.22s;
 }
+/* Ausblenden ueber das Menue: ein kleiner Hopser, dann weg */
+#cat.bye {
+    transition:
+        opacity 0.25s ease-in,
+        translate 0.25s ease-out;
+    translate: 0 -26px;
+}
 #fx .px {
     position: absolute;
     left: 0;
@@ -342,5 +349,8 @@ main > section {
 @media (prefers-reduced-motion: reduce) {
     #truck.go > span {
         animation: none;
+    }
+    #cat.bye {
+        translate: none;
     }
 }

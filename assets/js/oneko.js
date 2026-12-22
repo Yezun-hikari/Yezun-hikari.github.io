@@ -1780,7 +1780,8 @@
         const x = Math.round(c.x - 32 + c.ox),
             y = Math.round((c.fixed ? c.fy : c.y) - foot * 2 + (grounded() ? 2 : 0));
         const tr = T(x, y);
-        if (tr !== lastT) catEl.style.transform = lastT = tr;
+        /* Beim Verabschieden bleibt sie stehen, wo sie war, und blendet dort aus */
+        if (tr !== lastT && c.st !== 'gone') catEl.style.transform = lastT = tr;
         const bg = `${-a * 64}px ${-b * 64}px`;
         if (bg !== lastBg) catEl.style.backgroundPosition = lastBg = bg;
         if (!RM || c.st === 'gone') catEl.style.opacity = c.hidden ? 0 : 1;
@@ -1898,12 +1899,10 @@
         cat.ledge = null;
         cat.eat = null;
         cat.fixed = false;
-        catEl.classList.remove('fix');
         cat.next = null;
         [...treats].forEach(eatUp);
         cat.hidden = true;
         st('gone', 1e9);
-        label();
         draw();
     }
     function comeBack() {
@@ -1912,14 +1911,23 @@
         cat.x = W() / 2;
         cat.y = -100;
         cat.st = 'sit';
-        label();
+        catEl.classList.remove('bye', 'fix');
         catEl.style.opacity = 1;
         enter();
+        /* Der Takt steht, solange sie weg ist */
+        draw();
+        kick();
     }
     toggle.onclick = () => {
         const off = cat.st !== 'gone';
         save('oneko-off', off);
-        off ? leave() : comeBack();
+        if (off) {
+            catEl.classList.add('bye');
+            if (!cat.hidden && !cat.fixed) dust(cat.x, cat.y, 5);
+            leave();
+        } else comeBack();
+        /* Text erst tauschen, wenn das Menue zu ist */
+        Promise.allSettled($('#nav-dropdown').getAnimations().map((a) => a.finished)).then(label);
     };
     /* Tastatur: der Fokus ist der Mauszeiger. Oneko setzt sich auf den fokussierten Link. */
     document.addEventListener('focusin', (e) => {
@@ -1957,9 +1965,10 @@
         cat.y = n.y + n.d;
         ready = true;
         prev = performance.now();
-        if (load('oneko-off', false)) leave();
-        else {
-            label();
+        const off = load('oneko-off', false);
+        if (off) leave();
+        label();
+        if (!off) {
             let trip = false;
             try {
                 trip = sessionStorage.getItem('oneko-trip') === '1';
