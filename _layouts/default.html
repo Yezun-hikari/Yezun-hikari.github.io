@@ -87,9 +87,22 @@
             position: absolute;
             top: 100%;
             left: 0;
+            gap: 4px;
             padding-bottom: 1.5rem;
             clip-path: inset(0);
+            pointer-events: none; /* the gaps belong to the page */
         }
+
+        /* No box around the menu, each link carries just its own background */
+        #nav-dropdown .nav-link {
+            margin-left: -8px;
+            padding: 5px 8px 7px;
+            border-radius: 6px;
+            background-color: #fdfdfd;
+            pointer-events: auto;
+        }
+
+        .dark #nav-dropdown .nav-link { background-color: #121212; }
 
         /* Closed: rolled up under the header */
         #menu-toggle[aria-expanded="false"] + #nav-dropdown {
@@ -108,14 +121,14 @@
             #menu-toggle[aria-expanded="true"] .menu-icon span { transition: translate 0.12s ease-in, rotate 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.1s, scale 0.12s ease-in; }
 
             /* Base timings are for closing: quick and all at once */
-            #nav-dropdown { transition: clip-path 0.2s ease-in-out, visibility 0s 0.2s, background-color 0.25s ease-out; }
-            #nav-dropdown .nav-link { transition: opacity 0.12s ease-in, transform 0.2s ease-in, color 0.15s ease-out; }
+            #nav-dropdown { transition: clip-path 0.2s ease-in-out, visibility 0s 0.2s; }
+            #nav-dropdown .nav-link { transition: opacity 0.12s ease-in, transform 0.2s ease-in, color 0.15s ease-out, background-color 0.25s ease-out; }
 
             /* Opening: links follow the unrolling panel one by one */
-            #menu-toggle[aria-expanded="true"] + #nav-dropdown { transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s, background-color 0.25s ease-out; }
+            #menu-toggle[aria-expanded="true"] + #nav-dropdown { transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
             #menu-toggle[aria-expanded="true"] + #nav-dropdown .nav-link {
-                transition: opacity 0.22s ease-out, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease-out;
-                transition-delay: var(--delay, 0.04s), var(--delay, 0.04s), 0s;
+                transition: opacity 0.22s ease-out, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease-out, background-color 0.25s ease-out;
+                transition-delay: var(--delay, 0.04s), var(--delay, 0.04s), 0s, 0s;
             }
             #nav-dropdown .nav-link:nth-child(2) { --delay: 0.08s; }
             #nav-dropdown .nav-link:nth-child(3) { --delay: 0.12s; }
@@ -254,7 +267,7 @@
             </button>
 
             <!-- Navigation Dropdown -->
-            <nav id="nav-dropdown" class="flex flex-col items-start gap-3 px-6 md:px-8 pt-2 bg-lightBg dark:bg-darkBg">
+            <nav id="nav-dropdown" class="flex flex-col items-start px-6 md:px-8">
                 <a href="/"{% if page.url == '/' %} aria-current="page"{% endif %} class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">Home</a>
                 <a href="/projects"{% if page.url contains '/projects' %} aria-current="page"{% endif %} class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">Projekte</a>
                 <a href="https://github.com/yezun-hikari" target="_blank" rel="noopener noreferrer" class="nav-link text-[10px] md:text-xs font-medium tracking-[0.4em] uppercase hover:text-accent">GitHub</a>
