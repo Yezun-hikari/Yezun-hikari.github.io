@@ -19,6 +19,7 @@ projects:
     link_text: Server ansehen
     active: true
     title: Discord Server
+    image: /assets/images/projects/discord-server.png
     description: Ein Ort auf Discord, an dem sich meine Community und Freunde
       treffen können.
     link: https://discord.gg/xzWPUtNFnb
@@ -28,7 +29,7 @@ projects:
     title: Pixoo64 Marketplace
     description: Ein Marketplace und Manager für Plugins, welche mit dem Pixoo64
       kommunizieren können.
-    image: /assets/images/projects/dasdas.png
+    image: /assets/images/projects/pixoo-hub.png
     link: https://github.com/Yezun-hikari/Pixoo64-Marketplace
   - title: XOX
     description: Tic-Tac-Toe auf einem 4x4-Feld mit Punkten, Räumen und Einfrieren.
@@ -66,4 +67,56 @@ projects:
     link: https://yezun.de/schem-to-bbmodel/
     link_text: Öffnen
     repo: https://github.com/Yezun-hikari/schem-to-bbmodel
+    active: true
+  - title: Pixelpet
+    description: Ein virtuelles Haustier im Browser, das in Echtzeit weiterlebt. Mit
+      Minispielen, Laden, 13 Formen zum Entdecken und Besuchen bei Freunden.
+    image: /assets/images/projects/pixelpet.png
+    icon: fas fa-egg
+    link: https://yezun.de/pixelpet/
+    link_text: Spielen
+    repo: https://github.com/Yezun-hikari/pixelpet
+    active: true
+  - title: AniSeerr
+    description: Gibt sich gegenüber Seerr als Sonarr und Radarr aus und holt
+      angefragte Filme, Serien und Anime über Xtream oder den AniWorld Downloader.
+    image: /assets/images/projects/aniseerr.png
+    icon: fab fa-github
+    link: https://github.com/Yezun-hikari/AniSeerr
+    link_text: Repository ansehen
+    active: true
+  - title: EzFile
+    description: Eine selbst gehostete Plattform zum Teilen von Dateien, mit
+      Freigabelinks, Drop-Zones für Uploads und direkten P2P-Tunneln. Das Projekt
+      ist archiviert.
+    image: /assets/images/projects/ezfile.png
+    icon: fab fa-github
+    link: https://github.com/Yezun-hikari/EzFile
+    link_text: Repository ansehen
+    active: true
+  - title: Konto
+    description: Das gemeinsame Konto für alle Seiten auf yezun.de. Einmal anmelden
+      und zum Beispiel bei XOX, Handwriting und Pixelpet nutzen.
+    image: /assets/images/projects/konto.png
+    icon: fas fa-user
+    link: https://yezun.de/konto/
+    link_text: Öffnen
+    repo: https://github.com/Yezun-hikari/konto
+    active: true
+  - title: prod. alfi
+    description: Eine One-Page-Website für den Underground-Producer alfi, mit eigenem
+      Audio-Player. Gebaut mit reinem HTML, CSS und JavaScript.
+    image: /assets/images/projects/alfi.jpg
+    icon: fas fa-music
+    link: https://github.com/Yezun-hikari/alf
+    link_text: Repository ansehen
+    active: true
+  - title: Noah spielt Candy Crush auf der Xbox
+    description: Eine Meme-Seite aus meinem Freundeskreis, mit eigener Domain und
+      Bonbonregen auf Knopfdruck.
+    image: /assets/images/projects/noah-candy-crush.jpg
+    icon: fab fa-xbox
+    link: https://noahspieltcandycrushaufderxbox.de/
+    link_text: Ansehen
+    repo: https://github.com/Yezun-hikari/noahspieltcandycrushaufderxbox.de
     active: true
