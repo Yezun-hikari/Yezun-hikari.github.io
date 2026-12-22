@@ -1,0 +1,346 @@
+/* Oneko, ihr Kartenhaus und der Truck. Verhalten: /assets/js/oneko.js */
+:root {
+    --fg: #27272a;
+    --accent: #8e9aaf;
+    --hair: rgba(24, 24, 27, 0.14);
+    --card: #fff;
+    --card2: #eceef2;
+    --cardline: #27272a;
+    --red: #b4474f;
+}
+:root.dark {
+    --fg: #e4e4e7;
+    --hair: rgba(255, 255, 255, 0.16);
+    --card: #f1f1ef;
+    --card2: #cfd2d9;
+    --cardline: #121212;
+}
+
+/* Halten und Ziehen auf Touch soll keinen Text markieren; Absaetze bleiben markierbar */
+body {
+    position: relative;
+    min-height: 100svh;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+main p {
+    -webkit-user-select: text;
+    user-select: text;
+}
+main a,
+main button {
+    touch-action: manipulation;
+}
+/* Links liegen immer ueber der Greifflaeche der Katze */
+main a {
+    position: relative;
+    z-index: 3;
+}
+
+.l {
+    display: inline-block;
+    will-change: transform;
+}
+.l[data-c="Y"] {
+    margin-right: -0.09em;
+}
+.rule {
+    display: block;
+    width: 96px;
+    height: 32px;
+    margin: 0 auto 8px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+main {
+    padding-top: max(20vh, 7rem);
+    padding-bottom: 0 !important;
+}
+/* Startseite: Boden, Kartenhaus und Truck sollen ohne Scrollen sichtbar sein */
+.main-home {
+    padding-top: max(12svh, 5.5rem);
+    overflow: clip;
+}
+/* Platz fuer Oneko zwischen der kleinen Zeile und den Buchstaben */
+[data-letters] {
+    margin-top: 28px;
+}
+.home [data-letters] {
+    margin-top: 12px;
+}
+@media (max-width: 767px) {
+    .home [data-letters] {
+        margin-top: 4px;
+        font-size: clamp(5rem, 28vw, 8rem);
+        line-height: 1;
+    }
+}
+#theme-toggle {
+    flex: none;
+}
+main > section {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.stage {
+    position: relative;
+    flex: 1 0 96px;
+    width: 100vw;
+    margin: 0 calc(50% - 50vw) 46px !important; /* schlaegt space-y-* */
+    border-bottom: 1px solid var(--hair);
+}
+.home .stage {
+    min-height: 160px;
+}
+/* Breite Bildschirme: Haus und Truck stehen neben den Links, nicht darunter */
+@media (min-width: 768px) {
+    .home .stage {
+        min-height: 72px;
+    }
+}
+.hint {
+    position: absolute;
+    inset: 100% 12px auto;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    opacity: 0.7;
+}
+.hint .t {
+    display: none;
+}
+@media (hover: none) {
+    .hint .m {
+        display: none;
+    }
+    .hint .t {
+        display: inline;
+    }
+}
+#truck {
+    position: absolute;
+    right: 24px;
+    bottom: -1px;
+    z-index: 3;
+    width: 76px;
+    height: 60px;
+    color: var(--accent);
+    display: grid;
+    place-items: end center;
+}
+#truck i {
+    transform: scaleX(-1); /* faehrt nach links */
+    display: block;
+    font-size: 56px;
+    line-height: 1;
+}
+#truck > span {
+    display: block;
+    transform-origin: 50% 100%;
+}
+#truck.go > span {
+    animation: wig 0.3s ease-in-out infinite;
+}
+@keyframes wig {
+    0%,
+    100% {
+        transform: rotate(-1.5deg);
+    }
+    50% {
+        transform: rotate(1.5deg) translateY(-2px);
+    }
+}
+#house {
+    position: absolute;
+    left: 20px;
+    bottom: 0;
+    z-index: 3;
+    width: 124px;
+    height: 142px;
+}
+#h3 {
+    position: absolute;
+    left: 50%;
+    bottom: 7px;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: perspective(620px) rotateX(-13deg) rotateY(-34deg);
+}
+#h3 .c {
+    position: absolute;
+    left: -17px;
+    top: -24px;
+    width: 34px;
+    height: 48px;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+#h3 .c i {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    border: 1px solid var(--cardline);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card);
+    font:
+        normal 700 11px/1 "Times New Roman",
+        serif;
+    color: #27272a;
+}
+#h3 .c.s i {
+    background: var(--card2);
+}
+#h3 .c .r {
+    color: var(--red);
+}
+#h3 .c i em {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    font-style: normal;
+    text-align: center;
+}
+#h3 .c i u {
+    position: absolute;
+    inset: 14px 0 0;
+    text-decoration: none;
+    font-size: 23px;
+    text-align: center;
+}
+#h3 .c .b {
+    transform: rotateY(180deg);
+    background: var(--accent) !important;
+    display: grid;
+    place-items: center;
+}
+#h3 .c .b svg {
+    width: 18px;
+    fill: #fdfdfd;
+}
+
+@media (min-width: 768px) {
+    #house {
+        left: max(32px, calc(50% - 470px));
+    }
+    #truck {
+        right: max(32px, calc(50% - 470px));
+    }
+}
+
+/* Katzenschicht: sichtbar oben, greifbar unter allen Links */
+#hit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80px;
+    height: 76px;
+    z-index: 2;
+    touch-action: pan-y;
+    cursor: grab;
+}
+#fx {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    overflow: clip;
+}
+#cat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    z-index: 41;
+    pointer-events: none;
+    image-rendering: pixelated;
+    background: url(/assets/oneko/oneko.gif) 0 0/512px 256px;
+    will-change: transform;
+}
+#cat.fix {
+    position: fixed;
+}
+#cat.fade {
+    transition: opacity 0.22s;
+}
+#fx .px {
+    position: absolute;
+    left: 0;
+    top: 0;
+    image-rendering: pixelated;
+    will-change: transform;
+}
+#fx .dust {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    background: var(--accent);
+}
+#fx .ink {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 3px;
+    background: var(--fg);
+}
+#fx .ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 110px;
+    height: 110px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+}
+#aim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0;
+    border-radius: 2px;
+}
+#rod {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+}
+#rod .s {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 58px;
+    background: var(--accent);
+    transform-origin: 50% 0;
+}
+#rod .k {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    width: 4px;
+    height: 104px;
+    background: var(--fg);
+    border-radius: 2px;
+    opacity: 0.8;
+    transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    #truck.go > span {
+        animation: none;
+    }
+}
