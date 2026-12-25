@@ -31,6 +31,16 @@ projects:
       kommunizieren können.
     image: /assets/images/projects/pixoo-hub.png
     link: https://github.com/Yezun-hikari/Pixoo64-Marketplace
+  - title: Dump.it
+    description: Eine selbst gehostete To-do-App für Browser, Windows und Android. Mit
+      Projekten, Filtern, Teams und Datumserkennung beim Tippen. Die Demo läuft
+      direkt im Browser.
+    image: /assets/images/projects/dumpit.png
+    icon: fas fa-check
+    link: https://yezun.de/Dump.it/demo/
+    link_text: Demo öffnen
+    repo: https://github.com/Yezun-hikari/Dump.it
+    active: true
   - title: XOX
     description: Tic-Tac-Toe auf einem 4x4-Feld mit Punkten, Räumen und Einfrieren.
       Man kann lokal zu zweit, online mit Elo-Wertung oder gegen einen Bot spielen.
