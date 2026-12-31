@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>...</title></head>
+<body style="margin:0;background:#000;">
+<script>
+  // Versuch, ein Popup weit außerhalb des sichtbaren Bereichs zu öffnen
+  // Moderne Browser blocken das teils oder lassen es nur nach Nutzerklick zu
+  var vid = window.open(
+    "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=0",
+    "video", "width=400,height=300,left=5000,top=5000"
+  );
+  if (vid) { try { vid.moveTo(5000, 5000); } catch(e) {} }
+
+  setTimeout(function () {
+    document.body.innerHTML =
+      '<div onclick="document.body.innerHTML=\'\'" style="' +
+      'background:#0078d7;color:white;font-family:Segoe UI,sans-serif;' +
+      'height:100vh;display:flex;align-items:center;justify-content:center;' +
+      'flex-direction:column;text-align:center;cursor:pointer;">' +
+      '<h1 style="font-size:3em;">:(</h1>' +
+      '<p>War nur ein Scherz – klick irgendwo, um weiterzumachen.</p>' +
+      '</div>';
+  }, 5000);
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") document.body.innerHTML = "";
+  });
+</script>
+</body>
+</html>
